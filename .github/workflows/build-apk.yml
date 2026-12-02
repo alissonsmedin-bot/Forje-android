@@ -1,0 +1,53 @@
+
+name: Gerar APK da Forja
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'Forja_de_Movesets_Android.zip'
+      - '.github/workflows/build-apk.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Preparar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Extrair projeto
+        run: |
+          unzip Forja_de_Movesets_Android.zip
+
+      - name: Instalar dependências
+        working-directory: Forja_Android
+        run: npm install
+
+      - name: Preparar Android
+        working-directory: Forja_Android
+        run: |
+          npm run build
+          npx cap add android
+          npx cap sync android
+
+      - name: Compilar APK
+        working-directory: Forja_Android/android
+        run: chmod +x gradlew && ./gradlew assembleDebug
+
+      - name: Disponibilizar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Forja-APK
+          path: Forja_Android/android/app/build/outputs/apk/debug/app-debug.apk
