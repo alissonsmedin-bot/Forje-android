@@ -29,11 +29,15 @@ jobs:
 
       - name: Extrair projeto
         run: |
-          unzip Forja_de_Movesets_Android.zip
+          unzip -o Forja_de_Movesets_Android.zip
 
       - name: Instalar dependências
         working-directory: Forja_Android
         run: npm install
+
+      - name: Instalar TypeScript
+        working-directory: Forja_Android
+        run: npm install --save-dev typescript
 
       - name: Preparar Android
         working-directory: Forja_Android
@@ -44,10 +48,13 @@ jobs:
 
       - name: Compilar APK
         working-directory: Forja_Android/android
-        run: chmod +x gradlew && ./gradlew assembleDebug
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
 
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
           name: Forja-APK
           path: Forja_Android/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
